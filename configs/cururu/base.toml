@@ -3,3 +3,20 @@ version = 1
 [summary]
 show_cost = true
 show_usage = true
+
+# Auto-approval in observe mode: Cururu reports what it would decide (triage
+# check, notice, auto_approval_verdict) and approves nothing.
+[auto_approval]
+enabled = true
+mode = "observe"
+allowed_paths = []
+max_changed_files = 120
+max_changed_lines = 4000
+block_on = "low"
+rereview = "changed_files"
+full_review_every = 5
+
+[[auto_approval.rules]]
+purpose = "CI and Cururu's own configuration take a person"
+paths = [".github/**", ".cururu.toml", "configs/cururu/**"]
+approve = false
