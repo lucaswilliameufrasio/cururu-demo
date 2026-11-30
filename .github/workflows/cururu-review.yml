@@ -84,7 +84,10 @@ jobs:
       candidate_uploaded: ${{ steps.keep_candidate.outcome }}
       # Opt-in auto-approval results, for your own notifications (docs/auto-approval.md).
       auto_approval: ${{ steps.review.outputs.auto_approval }}
+      auto_approval_verdict: ${{ steps.review.outputs.auto_approval_verdict }}
+      auto_approval_mode: ${{ steps.review.outputs.auto_approval_mode }}
       auto_approval_reasons: ${{ steps.review.outputs.auto_approval_reasons }}
+      human_review_paths: ${{ steps.review.outputs.human_review_paths }}
       pr_url: ${{ steps.review.outputs.pr_url }}
     steps:
       - name: Check LLM API key
@@ -144,7 +147,7 @@ jobs:
       - name: Review PR
         id: review
         if: steps.llm_key.outputs.skip == 'false'
-        uses: lucaswilliameufrasio/cururu@4f4e7cc72a1229ed1d0996d7c4dac6c84ce7f5b2 # v6.4.0
+        uses: lucaswilliameufrasio/cururu@e54dc39023185ff844b08f82d40e58ef0073bbf2 # v6.5.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           llm_api_key: ${{ secrets.LLM_API_KEY }}
@@ -182,7 +185,7 @@ jobs:
         with:
           name: cururu-candidate
       - name: Publish approved review
-        uses: lucaswilliameufrasio/cururu@4f4e7cc72a1229ed1d0996d7c4dac6c84ce7f5b2 # v6.4.0
+        uses: lucaswilliameufrasio/cururu@e54dc39023185ff844b08f82d40e58ef0073bbf2 # v6.5.0
         with:
           mode: publish
           github_token: ${{ secrets.GITHUB_TOKEN }}
