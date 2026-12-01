@@ -49,18 +49,27 @@ fn save(args: &[String]) -> Result<(), String> {
     let filename = &args[0];
     let content = &args[1];
 
+    // Only a plain file name inside ./data: no separators or parent links.
+    if filename.is_empty()
+        || filename.contains(['/', '\\'])
+        || filename == "."
+        || filename == ".."
+    {
+        return Err(format!("invalid file name: {filename}"));
+    }
     let path = format!("./data/{filename}");
-    std::fs::write(&path, content).unwrap();
+    std::fs::write(&path, content).map_err(|e| format!("could not write {path}: {e}"))?;
     println!("Saved to {path}");
     Ok(())
 }
 
 fn search(args: &[String]) -> Result<(), String> {
     let query = args.first().ok_or("Usage: cururu-demo search <query>")?;
-    let output = std::process::Command::new("sh")
-        .args(["-c", &format!("grep -r '{}' ./data", query)])
+    // Pass the query as an argument, never through a shell.
+    let output = std::process::Command::new("grep")
+        .args(["-r", "--fixed-strings", "--", query, "./data"])
         .output()
-        .unwrap();
+        .map_err(|e| format!("could not run grep: {e}"))?;
     println!("{}", String::from_utf8_lossy(&output.stdout));
     Ok(())
 }
