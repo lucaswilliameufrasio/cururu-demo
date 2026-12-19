@@ -171,7 +171,7 @@ jobs:
       - name: Review PR
         id: review
         if: steps.llm_key.outputs.skip == 'false'
-        uses: lucaswilliameufrasio/cururu@46a0ad8b7782f25f7578975529c7a4056e20f978 # v6.7.0
+        uses: lucaswilliameufrasio/cururu@b17a186e6fd46b0808e284b78695d84b634fd516 # v6.9.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           llm_api_key: ${{ secrets.LLM_API_KEY }}
@@ -210,7 +210,7 @@ jobs:
         with:
           name: cururu-candidate
       - name: Publish approved review
-        uses: lucaswilliameufrasio/cururu@46a0ad8b7782f25f7578975529c7a4056e20f978 # v6.7.0
+        uses: lucaswilliameufrasio/cururu@b17a186e6fd46b0808e284b78695d84b634fd516 # v6.9.0
         with:
           mode: publish
           github_token: ${{ secrets.GITHUB_TOKEN }}
