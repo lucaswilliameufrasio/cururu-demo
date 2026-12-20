@@ -144,13 +144,58 @@ jobs:
               json.dump({"schema_version": 1, "commit_sha": os.environ["HEAD"], "tools": tools}, f, indent=2)
           PY
           fi
+      - name: Pick the review model and effort from cururu-model/cururu-reasoning labels
+        # Demo only: a "cururu-model:<OpenRouter model id>" label on the PR
+        # overrides [provider].model, to check Cururu against several models.
+        # Only collaborators with triage or write access can add labels.
+        id: model
+        if: steps.llm_key.outputs.skip == 'false'
+        env:
+          LABELS: ${{ toJSON(github.event.pull_request.labels || github.event.issue.labels) }}
+        run: |
+          set -euo pipefail
+          models="$(printf '%s' "$LABELS" | jq -r '.[]?.name | select(startswith("cururu-model:")) | ltrimstr("cururu-model:")')"
+          count="$(printf '%s' "$models" | grep -c . || true)"
+          if [ "$count" -gt 1 ]; then
+            echo "::error::More than one cururu-model label: $(printf '%s' "$models" | tr '\n' ' ')"
+            exit 1
+          fi
+          if [ -n "$models" ] && ! printf '%s' "$models" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._:/-]*$'; then
+            echo "::error::Invalid model id in the cururu-model label: $models"
+            exit 1
+          fi
+          if [ -n "$models" ]; then
+            echo "::notice::Reviewing with $models (cururu-model label)."
+          fi
+          echo "model=$models" >> "$GITHUB_OUTPUT"
+          # A "cururu-reasoning:<effort>" label sets the reasoning effort for
+          # the same check; without it the model keeps its default.
+          efforts="$(printf '%s' "$LABELS" | jq -r '.[]?.name | select(startswith("cururu-reasoning:")) | ltrimstr("cururu-reasoning:")')"
+          count="$(printf '%s' "$efforts" | grep -c . || true)"
+          if [ "$count" -gt 1 ]; then
+            echo "::error::More than one cururu-reasoning label: $(printf '%s' "$efforts" | tr '\n' ' ')"
+            exit 1
+          fi
+          case "$efforts" in
+            ""|none|minimal|low|medium|high|xhigh) ;;
+            *)
+              echo "::error::Invalid effort in the cururu-reasoning label: $efforts"
+              exit 1
+              ;;
+          esac
+          if [ -n "$efforts" ]; then
+            echo "::notice::Reasoning effort $efforts (cururu-reasoning label)."
+          fi
+          echo "reasoning_effort=$efforts" >> "$GITHUB_OUTPUT"
       - name: Review PR
         id: review
         if: steps.llm_key.outputs.skip == 'false'
-        uses: lucaswilliameufrasio/cururu@e54dc39023185ff844b08f82d40e58ef0073bbf2 # v6.5.0
+        uses: lucaswilliameufrasio/cururu@6905d773408456a896d28b45f93a9d2b98f49988 # v6.11.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           llm_api_key: ${{ secrets.LLM_API_KEY }}
+          llm_model: ${{ steps.model.outputs.model }}
+          llm_reasoning_effort: ${{ steps.model.outputs.reasoning_effort }}
           expected_head_sha: ${{ github.event.pull_request.head.sha || '' }}
           cururu_language: pt-BR
           cururu_profile: balanced
@@ -185,7 +230,7 @@ jobs:
         with:
           name: cururu-candidate
       - name: Publish approved review
-        uses: lucaswilliameufrasio/cururu@e54dc39023185ff844b08f82d40e58ef0073bbf2 # v6.5.0
+        uses: lucaswilliameufrasio/cururu@6905d773408456a896d28b45f93a9d2b98f49988 # v6.11.0
         with:
           mode: publish
           github_token: ${{ secrets.GITHUB_TOKEN }}
