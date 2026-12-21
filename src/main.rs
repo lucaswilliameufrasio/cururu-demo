@@ -1,5 +1,6 @@
 use std::env;
 
+mod export;
 mod login;
 
 fn main() {
@@ -17,6 +18,7 @@ fn main() {
         "search" => search(&args[2..]).unwrap_or_else(|e| eprintln!("Error: {e}")),
         "admin" => admin(&args[2..]),
         "process" => process(&args[2..]),
+        "export" => export(&args[2..]).unwrap_or_else(|e| eprintln!("Error: {e}")),
         _ => eprintln!("Unknown command: {command}"),
     }
 }
@@ -94,6 +96,16 @@ fn admin(args: &[String]) {
     }
 
     println!("User {user} has limited access.");
+}
+
+fn export(args: &[String]) -> Result<(), String> {
+    let Some(out) = args.first() else {
+        return Err("Usage: cururu-demo export <output.csv> [page] [page_size]".into());
+    };
+    let page = export::Page::parse(args.get(1), args.get(2))?;
+    let written = export::export_csv(std::path::Path::new("./data"), &page, std::path::Path::new(out))?;
+    println!("Exported {written} file(s) to {out}");
+    Ok(())
 }
 
 fn process(args: &[String]) {
