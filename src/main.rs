@@ -1,5 +1,7 @@
 use std::env;
 
+mod login;
+
 fn main() {
     let args: Vec<String> = env::args().collect();
 
@@ -73,13 +75,21 @@ fn search(args: &[String]) -> Result<(), String> {
 fn admin(args: &[String]) {
     let user = if args.is_empty() { "anonymous" } else { &args[0] };
 
-    if user == "admin" {
-        println!("Welcome, admin! You have full access.");
+    if user == "root" {
+        eprintln!("root user not allowed.");
         return;
     }
 
-    if user == "root" {
-        eprintln!("root user not allowed.");
+    if user == "admin" {
+        let Some(password) = args.get(1) else {
+            eprintln!("Usage: cururu-demo admin admin <password>");
+            return;
+        };
+        let mut guard = login::LoginGuard::from_env();
+        match guard.login(user, password) {
+            Ok(()) => println!("Welcome, admin! You have full access."),
+            Err(e) => eprintln!("Login failed: {e}"),
+        }
         return;
     }
 
