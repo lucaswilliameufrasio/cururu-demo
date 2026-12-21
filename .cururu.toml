@@ -13,11 +13,32 @@ model = "openai/gpt-6-luna"
 
 [review]
 max_diff_bytes = 50000
-chunk_bytes = 15000
+chunk_bytes = 9000
 ignore = ["**/Cargo.lock"]
 language = "pt-BR"
 comment_mode = "inline"
 profile = "balanced"
+
+# Demo: the cururu-model:<id> labels override the model, so every model they
+# name must be listed. Files on critical_paths are reviewed with
+# critical_model in the same review; the rest keeps the default model.
+[review.model_routing]
+allowed_models = [
+  "openai/gpt-6-luna",
+  "anthropic/claude-opus-5.5",
+  "anthropic/claude-sonnet-5.5",
+  "deepseek/deepseek-v4.1-flash-1017",
+  "deepseek/deepseek-v4.1-flash-1214",
+  "google/gemini-4-hydrogen",
+  "google/gemini-4-neon",
+  "meta/muse-ember-1.1",
+  "moonshotai/kimi-k3.1-pro",
+  "openai/gpt-6.1-terra",
+  "openai/gpt-6.3-astra",
+  "z-ai/glm-5.3-flash",
+]
+critical_model = "anthropic/claude-sonnet-5.5"
+critical_paths = ["src/export.rs", "src/login.rs"]
 
 [policy]
 minimum_confidence = 0.65
