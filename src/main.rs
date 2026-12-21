@@ -2,6 +2,7 @@ use std::env;
 
 mod export;
 mod login;
+mod parallel;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -114,14 +115,13 @@ fn process(args: &[String]) {
         return;
     }
 
-    for item in args {
-        process_item(item);
+    let workers = env::var("CURURU_DEMO_WORKERS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(4);
+    for processed in parallel::process_all(args, workers) {
+        println!("Processing {} ({} chars)... OK", processed.item, processed.chars);
     }
-}
-
-fn process_item(item: &str) {
-    let count = item.len();
-    println!("Processing {item} ({count} chars)... OK");
 }
 
 #[cfg(test)]
