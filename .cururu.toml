@@ -9,15 +9,20 @@ base_path = "configs/cururu/base.toml"
 
 [provider]
 name = "openrouter"
-model = "openai/gpt-6-luna"
+model = "deepseek/deepseek-v4.1-flash-1214"
 
 [review]
+strategy = "independent"
 max_diff_bytes = 50000
 chunk_bytes = 15000
 ignore = ["**/Cargo.lock"]
 language = "pt-BR"
 comment_mode = "inline"
 profile = "balanced"
+
+# A second model family reviews the same change; shared findings are merged.
+[review.reviewers]
+secondary = "openai/gpt-6.1-terra"
 
 [policy]
 minimum_confidence = 0.65
